@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>SalesFlow OLED — Dicembre 2026</title>
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #0b0d12;
+    --surface2: #12161f;
+    --surface3: #191f2c;
+    --border: #1e2534;
+    --text: #f3f5f8;
+    --muted: #8b95a7;
+    --cyan: #00e5ff;
+    --green: #00e676;
+    --amber: #ffab00;
+    --purple: #b388ff;
+    --pink: #ff4081;
+    --red: #ff5252;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
+    overflow-x: hidden;
+  }
+  .app-shell {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 12px 14px 92px;
+  }
+  header.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 2px 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand span {
+    font-size: 12px;
+    color: var(--muted);
+    display: block;
+  }
+  .top-actions { display: flex; gap: 6px; }
+  button {
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-sm {
+    padding: 7px 11px;
+    font-size: 12px;
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #00c853, #00e676);
+    color: #001a09;
+    font-weight: 700;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .btn-cyan {
+    background: rgba(0, 229, 255, 0.14);
+    color: var(--cyan);
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .btn-amber {
+    background: rgba(255, 171, 0, 0.14);
+    color: var(--amber);
+    border: 1px solid rgba(255, 171, 0, 0.35);
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .btn-danger {
+    background: rgba(255, 82, 82, 0.14);
+    color: var(--red);
+    border: 1px solid rgba(255, 82, 82, 0.35);
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+  }
+  .kpi-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .kpi-big {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    color: var(--text);
+  }
+  .kpi-sub { font-size: 12px; color: var(--muted); }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge-green { background: rgba(0,230,118,0.15); color: var(--green); border: 1px solid rgba(0,230,118,0.35); }
+  .badge-amber { background: rgba(255,171,0,0.15); color: var(--amber); border: 1px solid rgba(255,171,0,0.35); }
+  .badge-cyan { background: rgba(0,229,255,0.15); color: var(--cyan); border: 1px solid rgba(0,229,255,0.35); }
+  .badge-red { background: rgba(255,82,82,0.15); color: var(--red); border: 1px solid rgba(255,82,82,0.35); }
+  .badge-purple { background: rgba(179,136,255,0.15); color: var(--purple); border: 1px solid rgba(179,136,255,0.35); }
+
+  .progress-wrap {
+    position: relative;
+    height: 14px;
+    background: var(--surface2);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin: 8px 0 10px;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    transition: width 0.35s ease;
+  }
+  .tier-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .tier-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px;
+  }
+  .tier-box.reached { border-color: rgba(0,230,118,0.45); background: rgba(0,230,118,0.06); }
+  .tier-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .tier-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
+  .tier-rem { font-size: 11px; margin-top: 2px; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .mini-stat {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 11px;
+  }
+  .mini-stat span { display: block; font-size: 11px; color: var(--muted); }
+  .mini-stat strong { font-size: 15px; color: var(--cyan); }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 42px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    transition: 0.2s;
+  }
+  .slider:before {
+    position: absolute; content: "";
+    height: 18px; width: 18px; left: 2px; bottom: 2px;
+    background: #fff; border-radius: 50%; transition: 0.2s;
+  }
+  .switch input:checked + .slider { background: rgba(0,230,118,0.3); border-color: var(--green); }
+  .switch input:checked + .slider:before { transform: translateX(18px); background: var(--green); }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .chart-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .canvas-box {
+    position: relative;
+    width: 190px;
+    height: 190px;
+    flex-shrink: 0;
+  }
+  .canvas-box canvas {
+    width: 190px;
+    height: 190px;
+    display: block;
+  }
+  .canvas-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    text-align: center;
+    padding: 28px;
+  }
+  .canvas-center strong { font-size: 16px; font-weight: 800; color: var(--text); }
+  .canvas-center span { font-size: 11px; color: var(--muted); }
+  .legend-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .legend-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .legend-val { font-weight: 700; white-space: nowrap; }
+
+  .chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .chip {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .chip.on-cyan { background: rgba(0,229,255,0.16); color: var(--cyan); border-color: rgba(0,229,255,0.45); }
+  .chip.on-green { background: rgba(0,230,118,0.16); color: var(--green); border-color: rgba(0,230,118,0.45); }
+  .chip.on-amber { background: rgba(255,171,0,0.16); color: var(--amber); border-color: rgba(255,171,0,0.45); }
+  .chip.on-purple { background: rgba(179,136,255,0.16); color: var(--purple); border-color: rgba(179,136,255,0.45); }
+  .chip.on-pink { background: rgba(255,64,129,0.16); color: var(--pink); border-color: rgba(255,64,129,0.45); }
+  .chip.on-fido { background: rgba(255,82,82,0.16); color: var(--red); border-color: rgba(255,82,82,0.45); }
+
+  .client-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 9px;
+  }
+  .client-card.visited { border-left: 3px solid var(--green); }
+  .client-card.extra { border-left: 3px solid var(--amber); }
+  .client-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .client-name { font-weight: 700; font-size: 14px; color: var(--text); }
+  .client-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .client-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+    align-items: center;
+  }
+
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .pill {
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .pill.active {
+    background: rgba(0,229,255,0.18);
+    color: var(--cyan);
+    border-color: var(--cyan);
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-family: inherit;
+    font-size: 14px;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--cyan); }
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(8, 10, 14, 0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    z-index: 40;
+  }
+  .nav-btn {
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 2px;
+    font-size: 11px;
+    border-radius: 10px;
+  }
+  .nav-btn.active { color: var(--cyan); background: rgba(0,229,255,0.08); }
+  .nav-icon { font-size: 17px; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.82);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 60;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%;
+    max-width: 540px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .modal-header h3 { margin: 0; font-size: 16px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .inline-input {
+    width: 92px;
+    padding: 5px 8px;
+    font-size: 12px;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <h1>SalesFlow OLED</h1>
+      <span>Dicembre 2026 • Giro Commerciale (105 Clienti)</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn-sm" onclick="exportCSV()">CSV</button>
+      <button class="btn-sm" onclick="exportJSON()">Backup</button>
+    </div>
+  </header>
+
+  <section id="view-dashboard" class="view active">
+    <div class="card">
+      <div class="card-title">
+        <span>Obiettivo Mensile Dicembre 2026</span>
+        <span id="status-badge" class="badge badge-amber">Sotto Soglia 98%</span>
+      </div>
+      <div class="kpi-hero">
+        <div>
+          <div class="kpi-big" id="kpi-total">€ 0,00</div>
+          <div class="kpi-sub" id="kpi-pct">0,0% del Target 100% (€ 25.000,00)</div>
+        </div>
+        <button class="btn-primary" onclick="openQuickSaleModal()">+ Incasso</button>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="main-progress" style="width:0%"></div>
+      </div>
+
+      <div class="tier-grid" id="tier-grid"></div>
+
+      <div class="stats-row">
+        <div class="mini-stat">
+          <span>Media / Giorno per 98%</span>
+          <strong id="daily-req-98">€ 0,00</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Media / Giorno per 100%</span>
+          <strong id="daily-req-100">€ 0,00</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Giorni Lavorativi Restanti</span>
+          <strong id="rem-days">24 gg</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Clienti Visitati (Mese)</span>
+          <strong id="visited-count">0 / 105</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Clienti da Movimentare</span>
+        <label class="switch">
+          <input type="checkbox" id="toggle-mov" onchange="toggleModule('movEnabled', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div id="mov-module-body"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Fido Mensile (€ 300,00)</span>
+        <label class="switch">
+          <input type="checkbox" id="toggle-fido" onchange="toggleModule('fidoEnabled', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div id="fido-module-body"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-title">
+        <span>Grafico 1 • Avanzamento Target 100%</span>
+        <span class="badge badge-cyan" id="c1-badge">0%</span>
+      </div>
+      <div class="chart-body">
+        <div class="canvas-box">
+          <canvas id="chart-target" width="380" height="380"></canvas>
+          <div class="canvas-center">
+            <strong id="c1-center-val">0%</strong>
+            <span>Target 100%</span>
+          </div>
+        </div>
+        <div class="legend-list" id="legend-target"></div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-title">
+        <span>Grafico 2 • Visite Programmate vs Extra</span>
+        <span class="badge badge-green" id="c2-badge">€ 0</span>
+      </div>
+      <div class="chart-body">
+        <div class="canvas-box">
+          <canvas id="chart-visits" width="380" height="380"></canvas>
+          <div class="canvas-center">
+            <strong id="c2-center-val">0</strong>
+            <span>Ordini Reg.</span>
+          </div>
+        </div>
+        <div class="legend-list" id="legend-visits"></div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-title">
+        <span>Grafico 3 • Top Clienti per Fatturato</span>
+        <span class="badge badge-purple" id="c3-badge">Top 5</span>
+      </div>
+      <div class="chart-body">
+        <div class="canvas-box">
+          <canvas id="chart-clients" width="380" height="380"></canvas>
+          <div class="canvas-center">
+            <strong id="c3-center-val">€ 0</strong>
+            <span>Incassato</span>
+          </div>
+        </div>
+        <div class="legend-list" id="legend-clients"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-route" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>Calendario Dicembre 2026</span>
+        <button class="btn-amber" onclick="openExtraVisitModal()">+ Visita Extra</button>
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <select id="day-selector" onchange="selectDay(parseInt(this.value,10))"></select>
+      </div>
+      <div id="day-summary" style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted);"></div>
+    </div>
+    <div id="route-list"></div>
+  </section>
+
+  <section id="view-clients" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>Anagrafica Clienti (<span id="total-clients-badge">105</span>)</span>
+        <button class="btn-primary" style="padding:6px 11px; font-size:12px;" onclick="openClientModal()">+ Nuovo</button>
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <input type="text" id="client-search" placeholder="Cerca cliente per nome..." oninput="renderClients()">
+      </div>
+      <div class="filter-pills" id="day-filter-pills"></div>
+      <div class="filter-pills" id="flag-filter-pills" style="margin-bottom:0;"></div>
+    </div>
+    <div id="clients-list"></div>
+  </section>
+
+  <section id="view-settings" class="view">
+    <div class="card">
+      <div class="card-title"><span>Parametri Target & Fido Mensile</span></div>
+      <div class="form-group">
+        <label>Target 100% Mensile (€)</label>
+        <input type="number" id="set-target" step="50" onchange="updateSettings()">
+      </div>
+      <div class="form-group">
+        <label>Plafond Fido Mensile (€)</label>
+        <input type="number" id="set-fido-limit" step="10" onchange="updateSettings()">
+      </div>
+      <div class="form-group">
+        <label>Target Manuale Clienti da Movimentare (0 = automatico sui flag ★)</label>
+        <input type="number" id="set-mov-target" step="1" onchange="updateSettings()">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Festività Dicembre 2026 (Giorni Chiusi)</span></div>
+      <div id="holidays-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Gestione Dati & Reset</span></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn-cyan" onclick="resetTransactionsOnly()">Azzera Solo Incassi</button>
+        <button class="btn-amber" onclick="restoreDefault105()">Ripristina 105 Clienti</button>
+        <button class="btn-danger" onclick="clearAllClients()">Svuota Anagrafica</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+    <span class="nav-icon">📊</span><span>Dashboard</span>
+  </button>
+  <button class="nav-btn" data-tab="route" onclick="switchTab('route')">
+    <span class="nav-icon">📅</span><span>Giro</span>
+  </button>
+  <button class="nav-btn" data-tab="clients" onclick="switchTab('clients')">
+    <span class="nav-icon">🏪</span><span>Clienti</span>
+  </button>
+  <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+    <span class="nav-icon">⚙️</span><span>Impostazioni</span>
+  </button>
+</nav>
+
+<div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box" id="modal-content"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'salesflow_oled_dec2026_real105_v1';
+
+const ASSORTMENT_FLAGS = [
+  { key: 'expo', label: 'Expo', cls: 'on-cyan' },
+  { key: 'banco', label: 'Banco', cls: 'on-green' },
+  { key: 'prodottiBanco', label: 'Prodotti banco', cls: 'on-amber' },
+  { key: 'prodottiBancoSC', label: 'Prodotti banco San carlo', cls: 'on-purple' },
+  { key: 'aperitivo', label: 'Aperitivo', cls: 'on-pink' }
+];
+
+const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+
+const REAL_CLIENTS_BY_DAY = {
+  1: [
+    "BAR MAZZA", "SNACK BAR LANFREDI PASQUA", "MACELLERIA HALAL", "I MASANIELLI",
+    "DI GENIALE ANTONIO", "CAFFETTERIA ACQUAVIVA", "NAMO", "ALI ZERSHAN",
+    "STEFANO CAGNACCI", "MACELLERIA MADDALONI", "FRUTTA E VERDURA FERRARO LUCA",
+    "ABBASS HASSAN", "ADINOLFI M.ANGELA", "SAPORI E FANTASIA", "CENTRO ANZIANI",
+    "INTERCASERTANA", "SANTONASTASO CRISTIAN", "CAFFE GIULIO LETTIERI",
+    "MAXI CASA SHOP", "SNOOPY 2.0", "NATURAL PANE 2", "7000 CAFFE",
+    "GAUDIOSI TERESA", "CENTROPOLIFUNZIONALE OASI", "IL C ERA", "PLANA", "LEIRA"
+  ],
+  2: [
+    "BAR CALENDA", "IMNSONIA", "TAB MASTROIANNI", "RUSSO MARIO",
+    "ARENA DI HELLAS", "CAFFE ANEMOLA", "BARBATO LAURA COFFE SHOP",
+    "INSOLITO CLUB", "MELON 2.0", "AURORA", "LA NUOVA CAFFETTERIA",
+    "ASD SOCCER2022", "IL BACIO", "SARTAL", "DE CRISTOFARO PASQUALE",
+    "NICE BAR", "L OFFICINA DEI SAPORI", "GML", "TOURE GULLE"
+  ],
+  3: [
+    "LA PERLA DEL GRANO", "CIECI", "CP FOOD", "TARTAGLIONE GAETANO",
+    "SCIALLA FRANCESCO", "LUIGI DI MAIO ANTICA CAFFETTERIA", "CAFFE FERMENTO",
+    "CIRCOLO DOPO LAVORO", "MUSONE CATERINA TAB", "GRUPPO ELLEFFE",
+    "COFFEE TALK", "BAR PASTICCERIA RUSSO GAETANO", "BAR MORETTA", "BAR K",
+    "IL PIZZICAGNOLO", "PUNTO DI RISTORO", "CEDAL", "CAFFETTERIA PRIMAVERA"
+  ],
+  4: [
+    "DAAMA DISTRIBUZIONE", "KORE CAFFE", "DI FUCCIA CARMINE", "LEONETTI MARIA",
+    "DI GIOVANNI FRANCESCO FRUTTERIA", "GRILLO ALESSANDRO LA FONTE",
+    "MILLENIUM BAR", "ERREGGI 2", "ARGENZIANO MARIA", "DG SKATING",
+    "SMOKE SHOP", "GAROFALO MARIA"
+  ],
+  5: [
+    "MARZIA CAFFE", "LA LUNA", "ATHENA CAFFE", "FISIO MICHELE",
+    "MUNNO NICOLA", "DRINK AND MORE", "LE BON CAFFE", "SEGRETI E BUGIE 2",
+    "OLD MARKET", "AMBROSINO GENNARO", "CASEIFICIO LA ROTONDA",
+    "BAR LA ROTONDA", "CSRO EDO", "BAR GINEVRA", "CAFFE KENNEDY",
+    "ALIM LA RINASCITA", "MARZANO PASQUALE TAB", "BAR BRULE",
+    "COFFE BREAK", "COFFE BREAK 2.0", "PANIFICIO D.AMICO",
+    "BORROZZINO ANTONIO", "TAB ANTONIO DI SANTO"
+  ],
+  6: [
+    "MAUDIT", "BAR COLORS", "MOGAGO", "TARTAGLIONE ANNUNZIATA",
+    "FANTASIA DEI DOLCI", "PIMO"
+  ]
+};
+
+function buildInitialClients() {
+  const list = [];
+  let idx = 1;
+  [1, 2, 3, 4, 5, 6].forEach(dow => {
+    REAL_CLIENTS_BY_DAY[dow].forEach((name, order) => {
+      list.push({
+        id: 'c_' + idx++,
+        name: name,
+        days: [dow],
+        order: order + 1,
+        movFlag: false,
+        movManualDone: false,
+        fidoActive: false,
+        fidoAmount: 0,
+        flags: {
+          expo: false,
+          banco: false,
+          prodottiBanco: false,
+          prodottiBancoSC: false,
+          aperitivo: false
+        },
+        notes: ''
+      });
+    });
+  });
+  return list;
+}
+
+function defaultState() {
+  return {
+    target100: 25000,
+    fidoLimit: 300,
+    fidoEnabled: true,
+    movEnabled: true,
+    movTargetOverride: 0,
+    manualMovItems: [],
+    holidays: [8, 25, 26],
+    selectedDay: 1,
+    filterDay: 0,
+    filterFlag: 'all',
+    clients: buildInitialClients(),
+    transactions: [],
+    extraVisits: []
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return Object.assign(defaultState(), parsed);
+    }
+  } catch (e) {}
+  return defaultState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function fmtEuro(val) {
+  const n = Number(val) || 0;
+  return '€ ' + n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function getDec2026Days() {
+  const arr = [];
+  for (let d = 1; d <= 31; d++) {
+    const dt = new Date(2026, 11, d);
+    const dow = dt.getDay();
+    const isSunday = dow === 0;
+    const isHoliday = state.holidays.includes(d);
+    const working = !isSunday && !isHoliday;
+    const weight = !working ? 0 : (dow === 6 ? 0.5 : 1);
+    arr.push({
+      day: d,
+      dow: dow,
+      dayName: DAY_NAMES[dow],
+      isSunday: isSunday,
+      isHoliday: isHoliday,
+      working: working,
+      weight: weight
+    });
+  }
+  return arr;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  document.querySelector('.nav-btn[data-tab="' + tab + '"]').classList.add('active');
+  renderAll();
+}
+
+function toggleModule(key, val) {
+  state[key] = val;
+  saveState();
+  renderDashboard();
+}
+
+function renderAll() {
+  renderDashboard();
+  renderRoute();
+  renderClients();
+  renderSettings();
+}
+
+function renderDashboard() {
+  const total = state.transactions.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+  const t100 = Number(state.target100) || 25000;
+  const t98 = t100 * 0.98;
+  const t103 = t100 * 1.03;
+  const pct = t100 > 0 ? (total / t100) * 100 : 0;
+
+  document.getElementById('kpi-total').textContent = fmtEuro(total);
+  document.getElementById('kpi-pct').textContent = pct.toFixed(1).replace('.', ',') + '% del Target 100% (' + fmtEuro(t100) + ')';
+  document.getElementById('main-progress').style.width = Math.min(100, (total / t103) * 100) + '%';
+
+  const badge = document.getElementById('status-badge');
+  if (total >= t103) {
+    badge.className = 'badge badge-purple';
+    badge.textContent = 'Superato 103% ★';
+  } else if (total >= t100) {
+    badge.className = 'badge badge-green';
+    badge.textContent = 'Target 100% Raggiunto';
+  } else if (total >= t98) {
+    badge.className = 'badge badge-cyan';
+    badge.textContent = 'Minimo 98% OK';
+  } else {
+    badge.className = 'badge badge-amber';
+    badge.textContent = 'Sotto Soglia 98%';
+  }
+
+  const tiers = [
+    { label: '98% Minimo', val: t98 },
+    { label: '100% Target', val: t100 },
+    { label: '103% Extra', val: t103 }
+  ];
+  document.getElementById('tier-grid').innerHTML = tiers.map(tr => {
+    const rem = Math.max(0, tr.val - total);
+    const ok = total >= tr.val;
+    return '<div class="tier-box ' + (ok ? 'reached' : '') + '">' +
+      '<div class="tier-label">' + tr.label + '</div>' +
+      '<div class="tier-val">' + fmtEuro(tr.val) + '</div>' +
+      '<div class="tier-rem" style="color:' + (ok ? 'var(--green)' : 'var(--muted)') + '">' +
+      (ok ? 'Raggiunto ✓' : 'Mancano ' + fmtEuro(rem)) + '</div></div>';
+  }).join('');
+
+  const days = getDec2026Days();
+  const remWorking = days.filter(d => d.working && d.day >= state.selectedDay);
+  const remWeight = remWorking.reduce((s, d) => s + d.weight, 0) || 1;
+  document.getElementById('rem-days').textContent = remWorking.length + ' gg (' + remWeight + ' eq)';
+  document.getElementById('daily-req-98').textContent = fmtEuro(Math.max(0, t98 - total) / remWeight);
+  document.getElementById('daily-req-100').textContent = fmtEuro(Math.max(0, t100 - total) / remWeight);
+
+  const visitedSet = new Set(state.transactions.map(t => t.clientId));
+  document.getElementById('visited-count').textContent = visitedSet.size + ' / ' + state.clients.length;
+
+  renderMovModule(visitedSet);
+  renderFidoModule();
+  renderCharts(total, t98, t100);
+}
+
+function renderMovModule(visitedSet) {
+  document.getElementById('toggle-mov').checked = !!state.movEnabled;
+  const body = document.getElementById('mov-module-body');
+  if (!state.movEnabled) {
+    body.innerHTML = '<div style="font-size:12px; color:var(--muted);">Modulo nascosto. Attiva lo switch per monitorare i clienti da movimentare.</div>';
+    return;
+  }
+
+  const flaggedClients = state.clients.filter(c => c.movFlag);
+  const totalItems = flaggedClients.length + state.manualMovItems.length;
+  const target = state.movTargetOverride > 0 ? state.movTargetOverride : totalItems;
+
+  let doneCount = 0;
+  flaggedClients.forEach(c => {
+    if (visitedSet.has(c.id) || c.movManualDone) doneCount++;
+  });
+  state.manualMovItems.forEach(m => { if (m.done) doneCount++; });
+
+  const pct = target > 0 ? Math.min(100, Math.round((doneCount / target) * 100)) : 0;
+
+  let html = '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+    '<div><strong style="font-size:20px; color:var(--cyan);">' + doneCount + ' / ' + target + '</strong> <span style="font-size:12px; color:var(--muted);">(' + pct + '% movimentati)</span></div>' +
+    '<div style="display:flex; gap:6px;">' +
+    '<button class="btn-sm" onclick="adjustMovTarget(-1)">-1</button>' +
+    '<button class="btn-sm" onclick="adjustMovTarget(1)">+1</button>' +
+    '<button class="btn-cyan" onclick="openAddManualMov()">+ Manuale</button>' +
+    '</div></div>' +
+    '<div class="progress-wrap"><div class="progress-bar" style="width:' + pct + '%; background:linear-gradient(90deg,var(--purple),var(--cyan));"></div></div>';
+
+  if (flaggedClients.length === 0 && state.manualMovItems.length === 0) {
+    html += '<div style="font-size:12px; color:var(--muted);">Nessun cliente selezionato. Flamma <strong>★ Da movimentare</strong> su un cliente in anagrafica o aggiungi una voce manuale.</div>';
+  } else {
+    html += '<div style="display:flex; flex-direction:column; gap:6px; margin-top:8px; max-height:190px; overflow-y:auto;">';
+    flaggedClients.forEach(c => {
+      const done = visitedSet.has(c.id) || c.movManualDone;
+      html += '<div class="legend-item" style="cursor:pointer;" onclick="toggleClientMovDone('' + c.id + '')">' +
+        '<span class="legend-name">' + (done ? '✅ ' : '⬜ ') + escapeHtml(c.name) + '</span>' +
+        '<span class="badge ' + (done ? 'badge-green' : 'badge-amber') + '">' + (visitedSet.has(c.id) ? 'Ordine OK' : (done ? 'Spuntato' : 'Da fare')) + '</span></div>';
+    });
+    state.manualMovItems.forEach((m, idx) => {
+      html += '<div class="legend-item">' +
+        '<span class="legend-name" style="cursor:pointer;" onclick="toggleManualMov(' + idx + ')">' + (m.done ? '✅ ' : '⬜ ') + escapeHtml(m.name) + ' <em style="color:var(--muted);">(Manuale)</em></span>' +
+        '<button class="btn-sm" style="padding:3px 7px; color:var(--red);" onclick="removeManualMov(' + idx + ')">✕</button></div>';
+    });
+    html += '</div>';
+  }
+  body.innerHTML = html;
+}
+
+function renderFidoModule() {
+  document.getElementById('toggle-fido').checked = !!state.fidoEnabled;
+  const body = document.getElementById('fido-module-body');
+  if (!state.fidoEnabled) {
+    body.innerHTML = '<div style="font-size:12px; color:var(--muted);">Contatore fido nascosto. Attiva lo switch per monitorare il plafond mensile.</div>';
+    return;
+  }
+
+  const limit = Number(state.fidoLimit) || 300;
+  const fidoClients = state.clients.filter(c => c.fidoActive);
+  const used = fidoClients.reduce((s, c) => s + (Number(c.fidoAmount) || 0), 0);
+  const rem = limit - used;
+  const over = used > limit;
+  const pct = limit > 0 ? Math.min(100, (used / limit) * 100) : 0;
+
+  let html = '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+    '<div><strong style="font-size:20px; color:' + (over ? 'var(--red)' : 'var(--amber)') + ';">' + fmtEuro(used) + '</strong> <span style="font-size:12px; color:var(--muted);">su ' + fmtEuro(limit) + '</span></div>' +
+    '<span class="badge ' + (over ? 'badge-red' : 'badge-green') + '">' + (over ? 'Sforato ' + fmtEuro(Math.abs(rem)) : 'Disp. ' + fmtEuro(rem)) + '</span>' +
+    '</div>' +
+    '<div class="progress-wrap"><div class="progress-bar" style="width:' + pct + '%; background:' + (over ? 'var(--red)' : 'linear-gradient(90deg,var(--amber),var(--red))') + ';"></div></div>';
+
+  if (fidoClients.length === 0) {
+    html += '<div style="font-size:12px; color:var(--muted);">Nessun cliente con fido attivo. Attiva <strong>💳 Fido</strong> sulla scheda di un cliente per assegnargli una quota.</div>';
+  } else {
+    html += '<div style="display:flex; flex-direction:column; gap:6px; margin-top:8px; max-height:170px; overflow-y:auto;">';
+    fidoClients.forEach(c => {
+      html += '<div class="legend-item">' +
+        '<span class="legend-name">💳 ' + escapeHtml(c.name) + '</span>' +
+        '<div style="display:flex; align-items:center; gap:6px;">' +
+        '<input type="number" class="inline-input" step="5" value="' + (Number(c.fidoAmount) || 0) + '" onchange="updateClientFidoAmount('' + c.id + '', this.value)">' +
+        '<button class="btn-sm" style="padding:4px 7px; color:var(--red);" onclick="toggleClientFido('' + c.id + '')">✕</button>' +
+        '</div></div>';
+    });
+    html += '</div>';
+  }
+  body.innerHTML = html;
+}
+
+function drawDonut(canvasId, segments) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  const cx = w / 2;
+  const cy = h / 2;
+  const radius = 148;
+  const lineWidth = 42;
+
+  ctx.clearRect(0, 0, w, h);
+
+  const total = segments.reduce((s, item) => s + Math.max(0, item.value), 0);
+  if (total <= 0) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = '#1e2534';
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+    return;
+  }
+
+  let startAngle = -Math.PI / 2;
+  segments.forEach(seg => {
+    const val = Math.max(0, seg.value);
+    if (val <= 0) return;
+    const slice = (val / total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, startAngle, startAngle + slice);
+    ctx.strokeStyle = seg.color;
+    ctx.lineWidth = lineWidth;
+    ctx.lineCap = 'butt';
+    ctx.stroke();
+    startAngle += slice;
+  });
+}
+
+function renderLegend(elId, segments, isCurrency) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.innerHTML = segments.map(s => {
+    const display = isCurrency ? fmtEuro(s.value) : s.value;
+    return '<div class="legend-item">' +
+      '<div class="legend-left"><span class="legend-dot" style="background:' + s.color + '"></span><span class="legend-name">' + escapeHtml(s.label) + '</span></div>' +
+      '<span class="legend-val">' + display + '</span></div>';
+  }).join('');
+}
+
+function renderCharts(total, t98, t100) {
+  const achieved = Math.min(total, t100);
+  const remTo98 = Math.max(0, t98 - total);
+  const band98to100 = total >= t100 ? 0 : Math.max(0, t100 - Math.max(total, t98));
+  const seg1 = [
+    { label: 'Incassato', value: achieved, color: '#00e676' },
+    { label: 'Mancante a 98%', value: remTo98, color: '#ffab00' },
+    { label: 'Fascia 98% → 100%', value: band98to100, color: '#00e5ff' }
+  ];
+  const pct1 = t100 > 0 ? Math.round((total / t100) * 100) : 0;
+  document.getElementById('c1-badge').textContent = pct1 + '%';
+  document.getElementById('c1-center-val').textContent = pct1 + '%';
+  drawDonut('chart-target', seg1);
+  renderLegend('legend-target', seg1, true);
+
+  let progTotal = 0;
+  let extraTotal = 0;
+  state.transactions.forEach(t => {
+    if (t.isExtra) extraTotal += Number(t.amount) || 0;
+    else progTotal += Number(t.amount) || 0;
+  });
+  const seg2 = [
+    { label: 'Visite Programmate', value: progTotal, color: '#00e5ff' },
+    { label: 'Visite Extra', value: extraTotal, color: '#ffab00' }
+  ];
+  document.getElementById('c2-badge').textContent = fmtEuro(progTotal + extraTotal);
+  document.getElementById('c2-center-val').textContent = state.transactions.length;
+  drawDonut('chart-visits', seg2);
+  renderLegend('legend-visits', seg2, true);
+
+  const byClient = {};
+  state.transactions.forEach(t => {
+    byClient[t.clientId] = (byClient[t.clientId] || 0) + (Number(t.amount) || 0);
+  });
+  const sorted = Object.keys(byClient).map(cid => {
+    const c = state.clients.find(x => x.id === cid);
+    return { name: c ? c.name : 'Cliente', value: byClient[cid] };
+  }).sort((a, b) => b.value - a.value);
+
+  const palette = ['#00e676', '#00e5ff', '#b388ff', '#ffab00', '#ff4081', '#64748b'];
+  let seg3 = [];
+  if (sorted.length === 0) {
+    seg3 = [{ label: 'Nessun incasso registrato', value: 0, color: '#1e2534' }];
+  } else {
+    const top5 = sorted.slice(0, 5);
+    const others = sorted.slice(5).reduce((s, x) => s + x.value, 0);
+    top5.forEach((item, i) => seg3.push({ label: item.name, value: item.value, color: palette[i] }));
+    if (others > 0) seg3.push({ label: 'Altri clienti', value: others, color: palette[5] });
+  }
+  document.getElementById('c3-center-val').textContent = fmtEuro(total);
+  drawDonut('chart-clients', seg3);
+  renderLegend('legend-clients', seg3, true);
+}
+
+function renderRoute() {
+  const days = getDec2026Days();
+  const sel = document.getElementById('day-selector');
+  sel.innerHTML = days.map(d => {
+    const count = getClientsForDay(d.day, d.dow).length;
+    const status = d.isSunday ? 'Domenica (Chiuso)' : (d.isHoliday ? 'Festivo (Chiuso)' : count + ' clienti');
+    return '<option value="' + d.day + '" ' + (d.day === state.selectedDay ? 'selected' : '') + '>' +
+      d.day + ' Dicembre 2026 (' + d.dayName + ') — ' + status + '</option>';
+  }).join('');
+
+  const cur = days.find(d => d.day === state.selectedDay) || days[0];
+  const dayTx = state.transactions.filter(t => t.day === cur.day);
+  const dayTotal = dayTx.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+  document.getElementById('day-summary').innerHTML =
+    '<span>' + (cur.working ? (cur.dow === 6 ? 'Sabato (Mezza giornata)' : 'Giorno Lavorativo') : 'Giorno Non Lavorativo') + '</span>' +
+    '<strong style="color:var(--green);">Incasso Giorno: ' + fmtEuro(dayTotal) + '</strong>';
+
+  const listEl = document.getElementById('route-list');
+  const planned = cur.working ? state.clients.filter(c => c.days.includes(cur.dow)).sort((a, b) => (a.order || 999) - (b.order || 999)) : [];
+  const extras = state.extraVisits.filter(e => e.day === cur.day);
+
+  let items = [];
+  planned.forEach((c, i) => items.push({ client: c, isExtra: false, seq: i + 1 }));
+  extras.forEach(e => {
+    const c = state.clients.find(x => x.id === e.clientId);
+    if (c) items.push({ client: c, isExtra: true, extraId: e.id });
+  });
+
+  if (items.length === 0) {
+    listEl.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">Nessuna visita programmata per questo giorno. Usa <strong>+ Visita Extra</strong> per aggiungerne una.</div>';
+    return;
+  }
+
+  listEl.innerHTML = items.map(item => {
+    const c = item.client;
+    const txs = dayTx.filter(t => t.clientId === c.id && Boolean(t.isExtra) === Boolean(item.isExtra));
+    const paid = txs.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    return '<div class="client-card ' + (paid > 0 ? 'visited' : '') + ' ' + (item.isExtra ? 'extra' : '') + '">' +
+      '<div class="client-top">' +
+        '<div>' +
+          '<div class="client-name">' + (item.isExtra ? '⚡ ' : (item.seq + '. ')) + escapeHtml(c.name) + '</div>' +
+          '<div class="client-meta">' + (item.isExtra ? 'Visita Extra' : 'Giro Programmato') + (c.fidoActive ? ' • 💳 Fido ' + fmtEuro(c.fidoAmount) : '') + '</div>' +
+        '</div>' +
+        '<div style="text-align:right;">' +
+          (paid > 0 ? '<span class="badge badge-green">' + fmtEuro(paid) + '</span>' : '<span class="badge badge-amber">Da visitare</span>') +
+        '</div>' +
+      '</div>' +
+      renderAssortmentChips(c) +
+      '<div class="client-actions">' +
+        '<button class="btn-primary" style="padding:6px 11px; font-size:12px;" onclick="openSaleModal('' + c.id + '',' + cur.day + ',' + (item.isExtra ? 'true' : 'false') + ')">+ Incasso</button>' +
+        '<button class="btn-sm" onclick="toggleClientMov('' + c.id + '')">' + (c.movFlag ? '★ Movimentare' : '☆ Movimentare') + '</button>' +
+        '<button class="btn-sm" onclick="openHistoryModal('' + c.id + '')">Storico</button>' +
+        (item.isExtra ? '<button class="btn-sm" style="color:var(--red);" onclick="removeExtraVisit('' + item.extraId + '')">Rimuovi Extra</button>' : '') +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function getClientsForDay(day, dow) {
+  const dObj = getDec2026Days().find(x => x.day === day);
+  if (!dObj || !dObj.working) return [];
+  return state.clients.filter(c => c.days.includes(dow));
+}
+
+function selectDay(d) {
+  state.selectedDay = d;
+  saveState();
+  renderAll();
+}
+
+function renderAssortmentChips(c) {
+  const f = c.flags || {};
+  let html = '<div class="chips-row">';
+  ASSORTMENT_FLAGS.forEach(af => {
+    const active = !!f[af.key];
+    html += '<button type="button" class="chip ' + (active ? af.cls : '') + '" onclick="toggleAssortmentFlag('' + c.id + '','' + af.key + '')">' +
+      (active ? '✓ ' : '') + af.label + '</button>';
+  });
+  html += '<button type="button" class="chip ' + (c.fidoActive ? 'on-fido' : '') + '" onclick="toggleClientFido('' + c.id + '')">💳 Fido' + (c.fidoActive ? ' ' + fmtEuro(c.fidoAmount) : '') + '</button>';
+  html += '</div>';
+  return html;
+}
+
+function renderClients() {
+  document.getElementById('total-clients-badge').textContent = state.clients.length;
+
+  const dayTabs = [
+    { d: 0, label: 'Tutti (' + state.clients.length + ')' },
+    { d: 1, label: 'Lun' }, { d: 2, label: 'Mar' }, { d: 3, label: 'Mer' },
+    { d: 4, label: 'Gio' }, { d: 5, label: 'Ven' }, { d: 6, label: 'Sab' }
+  ];
+  document.getElementById('day-filter-pills').innerHTML = dayTabs.map(t =>
+    '<button class="pill ' + (state.filterDay === t.d ? 'active' : '') + '" onclick="setDayFilter(' + t.d + ')">' + t.label + '</button>'
+  ).join('');
+
+  const flagTabs = [
+    { k: 'all', label: 'Tutti i flag' },
+    { k: 'mov', label: '★ Da movimentare' },
+    { k: 'fido', label: '💳 Con Fido' },
+    { k: 'expo', label: 'Expo' },
+    { k: 'banco', label: 'Banco' },
+    { k: 'prodottiBanco', label: 'Prodotti banco' },
+    { k: 'prodottiBancoSC', label: 'Prodotti banco San carlo' },
+    { k: 'aperitivo', label: 'Aperitivo' }
+  ];
+  document.getElementById('flag-filter-pills').innerHTML = flagTabs.map(t =>
+    '<button class="pill ' + (state.filterFlag === t.k ? 'active' : '') + '" onclick="setFlagFilter('' + t.k + '')">' + t.label + '</button>'
+  ).join('');
+
+  const q = (document.getElementById('client-search').value || '').trim().toLowerCase();
+  const filtered = state.clients.filter(c => {
+    if (q && !c.name.toLowerCase().includes(q)) return false;
+    if (state.filterDay > 0 && !c.days.includes(state.filterDay)) return false;
+    if (state.filterFlag === 'mov' && !c.movFlag) return false;
+    if (state.filterFlag === 'fido' && !c.fidoActive) return false;
+    if (['expo', 'banco', 'prodottiBanco', 'prodottiBancoSC', 'aperitivo'].includes(state.filterFlag)) {
+      if (!c.flags || !c.flags[state.filterFlag]) return false;
+    }
+    return true;
+  });
+
+  const el = document.getElementById('clients-list');
+  if (filtered.length === 0) {
+    el.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">Nessun cliente corrisponde ai filtri selezionati.</div>';
+    return;
+  }
+
+  el.innerHTML = filtered.map(c => {
+    const tot = state.transactions.filter(t => t.clientId === c.id).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    const daysLabel = c.days.map(d => DAY_NAMES[d]).join(', ') || 'Nessun giorno';
+    return '<div class="client-card">' +
+      '<div class="client-top">' +
+        '<div>' +
+          '<div class="client-name">' + escapeHtml(c.name) + '</div>' +
+          '<div class="client-meta">Giorno: <strong>' + daysLabel + '</strong> • Fatturato Dic: <strong style="color:var(--green);">' + fmtEuro(tot) + '</strong></div>' +
+        '</div>' +
+        '<button class="btn-sm" onclick="toggleClientMov('' + c.id + '')">' + (c.movFlag ? '★ Mov' : '☆ Mov') + '</button>' +
+      '</div>' +
+      renderAssortmentChips(c) +
+      (c.fidoActive ? '<div style="margin-top:8px; display:flex; align-items:center; gap:8px; font-size:12px; color:var(--red);"><span>Quota Fido (€):</span><input type="number" class="inline-input" step="5" value="' + (Number(c.fidoAmount) || 0) + '" onchange="updateClientFidoAmount('' + c.id + '', this.value)"></div>' : '') +
+      '<div class="client-actions">' +
+        '<button class="btn-primary" style="padding:6px 10px; font-size:12px;" onclick="openSaleModal('' + c.id + '',' + state.selectedDay + ',false)">+ Incasso</button>' +
+        '<button class="btn-sm" onclick="openHistoryModal('' + c.id + '')">Storico</button>' +
+        '<button class="btn-sm" onclick="openClientModal('' + c.id + '')">Modifica</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function setDayFilter(d) { state.filterDay = d; renderClients(); }
+function setFlagFilter(k) { state.filterFlag = k; renderClients(); }
+
+function toggleAssortmentFlag(cid, key) {
+  const c = state.clients.find(x => x.id === cid);
+  if (!c) return;
+  if (!c.flags) c.flags = {};
+  c.flags[key] = !c.flags[key];
+  saveState();
+  renderAll();
+}
+
+function toggleClientMov(cid) {
+  const c = state.clients.find(x => x.id === cid);
+  if (!c) return;
+  c.movFlag = !c.movFlag;
+  saveState();
+  renderAll();
+}
+
+function toggleClientMovDone(cid) {
+  const c = state.clients.find(x => x.id === cid);
+  if (!c) return;
+  c.movManualDone = !c.movManualDone;
+  saveState();
+  renderDashboard();
+}
+
+function adjustMovTarget(delta) {
+  const flagged = state.clients.filter(c => c.movFlag).length + state.manualMovItems.length;
+  const cur = state.movTargetOverride > 0 ? state.movTargetOverride : flagged;
+  state.movTargetOverride = Math.max(1, cur + delta);
+  saveState();
+  renderDashboard();
+}
+
+function toggleClientFido(cid) {
+  const c = state.clients.find(x => x.id === cid);
+  if (!c) return;
+  c.fidoActive = !c.fidoActive;
+  if (c.fidoActive && (!c.fidoAmount || c.fidoAmount <= 0)) {
+    c.fidoAmount = 50;
+  }
+  saveState();
+  renderAll();
+}
+
+function updateClientFidoAmount(cid, val) {
+  const c = state.clients.find(x => x.id === cid);
+  if (!c) return;
+  c.fidoAmount = Math.max(0, Number(val) || 0);
+  saveState();
+  renderDashboard();
+}
+
+function openModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.remove('open');
+}
+
+function openSaleModal(cid, day, isExtra) {
+  const c = state.clients.find(x => x.id === cid);
+  if (!c) return;
+  openModal(
+    '<div class="modal-header"><h3>Registra Incasso</h3><button class="btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<div style="font-size:13px; color:var(--cyan); font-weight:700; margin-bottom:10px;">' + escapeHtml(c.name) + ' • ' + day + ' Dic 2026</div>' +
+    '<div class="form-group"><label>Importo (€)</label><input type="number" id="sale-amount" step="0.01" placeholder="0.00" autofocus></div>' +
+    '<div style="display:flex; gap:6px; margin-bottom:10px;">' +
+      '<button type="button" class="btn-sm" onclick="document.getElementById('sale-amount').value=50">€ 50</button>' +
+      '<button type="button" class="btn-sm" onclick="document.getElementById('sale-amount').value=100">€ 100</button>' +
+      '<button type="button" class="btn-sm" onclick="document.getElementById('sale-amount').value=200">€ 200</button>' +
+      '<button type="button" class="btn-sm" onclick="document.getElementById('sale-amount').value=350">€ 350</button>' +
+    '</div>' +
+    '<div class="form-group"><label>Note ordine (opzionale)</label><input type="text" id="sale-note" placeholder="Es. Riassortimento banco..."></div>' +
+    '<button class="btn-primary" style="width:100%;" onclick="saveSale('' + cid + '',' + day + ',' + (isExtra ? 'true' : 'false') + ')">Salva Incasso</button>'
+  );
+}
+
+function openQuickSaleModal() {
+  const opts = state.clients.map(c => '<option value="' + c.id + '">' + escapeHtml(c.name) + '</option>').join('');
+  openModal(
+    '<div class="modal-header"><h3>Nuovo Incasso Rapido</h3><button class="btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<div class="form-group"><label>Cliente</label><select id="qs-client">' + opts + '</select></div>' +
+    '<div class="form-group"><label>Giorno Dicembre 2026</label><input type="number" id="qs-day" min="1" max="31" value="' + state.selectedDay + '"></div>' +
+    '<div class="form-group"><label>Importo (€)</label><input type="number" id="sale-amount" step="0.01" placeholder="0.00"></div>' +
+    '<div class="form-group"><label><input type="checkbox" id="qs-extra" style="width:auto; margin-right:6px;">Registra come Visita Extra</label></div>' +
+    '<div class="form-group"><label>Note</label><input type="text" id="sale-note"></div>' +
+    '<button class="btn-primary" style="width:100%;" onclick="saveQuickSale()">Salva Incasso</button>'
+  );
+}
+
+function saveQuickSale() {
+  const cid = document.getElementById('qs-client').value;
+  const day = Math.min(31, Math.max(1, parseInt(document.getElementById('qs-day').value, 10) || state.selectedDay));
+  const isExtra = document.getElementById('qs-extra').checked;
+  saveSale(cid, day, isExtra);
+}
+
+function saveSale(cid, day, isExtra) {
+  const amt = parseFloat(document.getElementById('sale-amount').value);
+  if (!amt || amt <= 0) return;
+  const note = (document.getElementById('sale-note').value || '').trim();
+  state.transactions.push({
+    id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    clientId: cid,
+    day: day,
+    amount: amt,
+    isExtra: !!isExtra,
+    note: note
+  });
+  saveState();
+  closeModal();
+  renderAll();
+}
+
+function openExtraVisitModal() {
+  const opts = state.clients.map(c => '<option value="' + c.id + '">' + escapeHtml(c.name) + '</option>').join('');
+  openModal(
+    '<div class="modal-header"><h3>Aggiungi Visita Extra (' + state.selectedDay + ' Dic)</h3><button class="btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<div class="form-group"><label>Seleziona Cliente</label><select id="extra-client">' + opts + '</select></div>' +
+    '<button class="btn-amber" style="width:100%; padding:10px;" onclick="addExtraVisit()">Aggiungi al Giro di Oggi</button>'
+  );
+}
+
+function addExtraVisit() {
+  const cid = document.getElementById('extra-client').value;
+  if (!cid) return;
+  state.extraVisits.push({ id: 'ex_' + Date.now(), day: state.selectedDay, clientId: cid });
+  saveState();
+  closeModal();
+  renderRoute();
+}
+
+function removeExtraVisit(exId) {
+  state.extraVisits = state.extraVisits.filter(e => e.id !== exId);
+  saveState();
+  renderRoute();
+}
+
+function openHistoryModal(cid) {
+  const c = state.clients.find(x => x.id === cid);
+  if (!c) return;
+  const txs = state.transactions.filter(t => t.clientId === cid).sort((a, b) => b.day - a.day);
+  const tot = txs.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+  let rows = txs.length === 0
+    ? '<div style="color:var(--muted); font-size:13px;">Nessun movimento registrato a dicembre 2026.</div>'
+    : txs.map(t =>
+      '<div class="legend-item">' +
+        '<div><strong>' + t.day + ' Dic</strong> ' + (t.isExtra ? '<span class="badge badge-amber">Extra</span>' : '') +
+        (t.note ? '<div style="font-size:11px; color:var(--muted);">' + escapeHtml(t.note) + '</div>' : '') + '</div>' +
+        '<div style="display:flex; align-items:center; gap:8px;">' +
+          '<strong style="color:var(--green);">' + fmtEuro(t.amount) + '</strong>' +
+          '<button class="btn-sm" style="color:var(--red); padding:3px 7px;" onclick="deleteTransaction('' + t.id + '','' + cid + '')">✕</button>' +
+        '</div></div>'
+    ).join('');
+
+  openModal(
+    '<div class="modal-header"><h3>' + escapeHtml(c.name) + '</h3><button class="btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<div style="margin-bottom:10px; font-size:13px;">Totale Dicembre 2026: <strong style="color:var(--green);">' + fmtEuro(tot) + '</strong></div>' +
+    '<div style="display:flex; flex-direction:column; gap:6px;">' + rows + '</div>'
+  );
+}
+
+function deleteTransaction(txId, cid) {
+  state.transactions = state.transactions.filter(t => t.id !== txId);
+  saveState();
+  renderAll();
+  openHistoryModal(cid);
+}
+
+function openClientModal(cid) {
+  const c = cid ? state.clients.find(x => x.id === cid) : null;
+  const daysHtml = [1, 2, 3, 4, 5, 6].map(d => {
+    const chk = c ? c.days.includes(d) : false;
+    return '<label style="display:inline-flex; align-items:center; gap:4px; margin-right:10px; font-size:13px; color:var(--text);">' +
+      '<input type="checkbox" class="cm-day" value="' + d + '" ' + (chk ? 'checked' : '') + ' style="width:auto;"> ' + DAY_NAMES[d] + '</label>';
+  }).join('');
+
+  const flagsHtml = ASSORTMENT_FLAGS.map(af => {
+    const chk = c && c.flags && c.flags[af.key];
+    return '<label style="display:block; margin-bottom:5px; font-size:13px; color:var(--text);">' +
+      '<input type="checkbox" class="cm-flag" value="' + af.key + '" ' + (chk ? 'checked' : '') + ' style="width:auto; margin-right:6px;"> ' + af.label + '</label>';
+  }).join('');
+
+  openModal(
+    '<div class="modal-header"><h3>' + (c ? 'Modifica Cliente' : 'Nuovo Cliente') + '</h3><button class="btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<div class="form-group"><label>Ragione Sociale / Nome</label><input type="text" id="cm-name" value="' + (c ? escapeHtml(c.name) : '') + '"></div>' +
+    '<div class="form-group"><label>Giorni di Visita</label><div>' + daysHtml + '</div></div>' +
+    '<div class="form-group"><label>Assortimento</label>' + flagsHtml + '</div>' +
+    '<div class="form-group"><label><input type="checkbox" id="cm-mov" ' + (c && c.movFlag ? 'checked' : '') + ' style="width:auto; margin-right:6px;">★ Cliente da Movimentare</label></div>' +
+    '<div class="form-group"><label><input type="checkbox" id="cm-fido" ' + (c && c.fidoActive ? 'checked' : '') + ' style="width:auto; margin-right:6px;">💳 Applica Fido Mensile</label>' +
+      '<input type="number" id="cm-fido-amt" step="5" value="' + (c ? (c.fidoAmount || 0) : 50) + '" placeholder="Importo fido (€)" style="margin-top:6px;"></div>' +
+    '<div style="display:flex; gap:8px;">' +
+      '<button class="btn-primary" style="flex:1;" onclick="saveClient('' + (cid || '') + '')">Salva Cliente</button>' +
+      (c ? '<button class="btn-danger" onclick="deleteClient('' + cid + '')">Elimina</button>' : '') +
+    '</div>'
+  );
+}
+
+function saveClient(cid) {
+  const name = (document.getElementById('cm-name').value || '').trim();
+  if (!name) return;
+  const days = Array.from(document.querySelectorAll('.cm-day:checked')).map(el => parseInt(el.value, 10));
+  const flags = {};
+  document.querySelectorAll('.cm-flag').forEach(el => { flags[el.value] = el.checked; });
+  const movFlag = document.getElementById('cm-mov').checked;
+  const fidoActive = document.getElementById('cm-fido').checked;
+  const fidoAmount = Math.max(0, parseFloat(document.getElementById('cm-fido-amt').value) || 0);
+
+  if (cid) {
+    const c = state.clients.find(x => x.id === cid);
+    if (c) {
+      c.name = name; c.days = days; c.flags = flags;
+      c.movFlag = movFlag; c.fidoActive = fidoActive; c.fidoAmount = fidoAmount;
+    }
+  } else {
+    state.clients.push({
+      id: 'c_' + Date.now(),
+      name: name, days: days, order: state.clients.length + 1,
+      movFlag: movFlag, movManualDone: false,
+      fidoActive: fidoActive, fidoAmount: fidoAmount,
+      flags: flags, notes: ''
+    });
+  }
+  saveState();
+  closeModal();
+  renderAll();
+}
+
+function deleteClient(cid) {
+  state.clients = state.clients.filter(c => c.id !== cid);
+  saveState();
+  closeModal();
+  renderAll();
+}
+
+function openAddManualMov() {
+  openModal(
+    '<div class="modal-header"><h3>Aggiungi Cliente da Movimentare</h3><button class="btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<div class="form-group"><label>Nome Punto Vendita</label><input type="text" id="mm-name" placeholder="Es. Bar Centrale"></div>' +
+    '<button class="btn-primary" style="width:100%;" onclick="addManualMov()">Aggiungi al Contatore</button>'
+  );
+}
+
+function addManualMov() {
+  const name = (document.getElementById('mm-name').value || '').trim();
+  if (!name) return;
+  state.manualMovItems.push({ name: name, done: false });
+  saveState();
+  closeModal();
+  renderDashboard();
+}
+
+function toggleManualMov(idx) {
+  if (state.manualMovItems[idx]) {
+    state.manualMovItems[idx].done = !state.manualMovItems[idx].done;
+    saveState();
+    renderDashboard();
+  }
+}
+
+function removeManualMov(idx) {
+  state.manualMovItems.splice(idx, 1);
+  saveState();
+  renderDashboard();
+}
+
+function renderSettings() {
+  document.getElementById('set-target').value = state.target100;
+  document.getElementById('set-fido-limit').value = state.fidoLimit;
+  document.getElementById('set-mov-target').value = state.movTargetOverride;
+
+  const holDays = [7, 8, 24, 25, 26, 31];
+  document.getElementById('holidays-list').innerHTML = holDays.map(d => {
+    const dt = new Date(2026, 11, d);
+    const active = state.holidays.includes(d);
+    return '<label style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); font-size:13px;">' +
+      '<span>' + d + ' Dicembre 2026 (' + DAY_NAMES[dt.getDay()] + ')</span>' +
+      '<input type="checkbox" style="width:auto;" ' + (active ? 'checked' : '') + ' onchange="toggleHoliday(' + d + ', this.checked)"></label>';
+  }).join('');
+}
+
+function updateSettings() {
+  state.target100 = Math.max(100, parseFloat(document.getElementById('set-target').value) || 25000);
+  state.fidoLimit = Math.max(0, parseFloat(document.getElementById('set-fido-limit').value) || 300);
+  state.movTargetOverride = Math.max(0, parseInt(document.getElementById('set-mov-target').value, 10) || 0);
+  saveState();
+  renderDashboard();
+}
+
+function toggleHoliday(day, checked) {
+  if (checked && !state.holidays.includes(day)) state.holidays.push(day);
+  if (!checked) state.holidays = state.holidays.filter(d => d !== day);
+  saveState();
+  renderAll();
+}
+
+function resetTransactionsOnly() {
+  state.transactions = [];
+  state.extraVisits = [];
+  saveState();
+  renderAll();
+}
+
+function restoreDefault105() {
+  state.clients = buildInitialClients();
+  saveState();
+  renderAll();
+}
+
+function clearAllClients() {
+  state.clients = [];
+  saveState();
+  renderAll();
+}
+
+function exportCSV() {
+  const rows = [['Giorno', 'Cliente', 'Tipo', 'Importo', 'Note']];
+  state.transactions.forEach(t => {
+    const c = state.clients.find(x => x.id === t.clientId);
+    rows.push([t.day + '/12/2026', c ? c.name : t.clientId, t.isExtra ? 'Extra' : 'Programmata', String(t.amount).replace('.', ','), t.note || '']);
+  });
+  const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n');
+  downloadBlob(csv, 'SalesFlow_Dic2026.csv', 'text/csv;charset=utf-8;');
+}
+
+function exportJSON() {
+  downloadBlob(JSON.stringify(state, null, 2), 'SalesFlow_Backup_Dic2026.json', 'application/json');
+}
+
+function downloadBlob(content, filename, type) {
+  const blob = new Blob([content], { type: type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+renderAll();
+</script>
+</body>
+</html>
